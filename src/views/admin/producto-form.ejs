@@ -1,0 +1,331 @@
+<% layout('admin/_layout') %>
+<% locals.page = 'productos' %>
+<%
+  const esNuevo = !producto;
+  const titulo  = esNuevo ? 'Nuevo producto' : 'Editar producto';
+%>
+
+<div class="page-header d-flex align-items-center gap-3">
+  <a href="/gestion-privada/productos" style="color:var(--muted);text-decoration:none;font-size:.9rem">
+    <i class="fas fa-arrow-left me-1"></i> Productos
+  </a>
+  <h1 style="margin:0"><%= titulo %></h1>
+</div>
+
+<form
+  method="POST"
+  action="<%= esNuevo ? '/gestion-privada/productos' : `/gestion-privada/productos/${producto._id}?_method=PUT` %>"
+  enctype="multipart/form-data"
+  id="productoForm">
+
+  <div class="row g-4">
+
+    <!-- ── COL IZQUIERDA: imágenes ── -->
+    <div class="col-lg-4">
+      <div class="card-dark">
+        <div class="form-label-dark mb-3" style="font-size:.9rem;font-weight:700">Imágenes del producto</div>
+
+        <div class="form-group">
+          <label class="form-label-dark">Imagen principal <span style="color:#ff6b7a">*</span></label>
+          <div class="img-preview-box" style="height:220px" id="box-img1" onclick="document.getElementById('imagen1').click()">
+            <% if (!esNuevo && producto.image) { %>
+              <img src="<%= producto.image %>" id="preview1">
+              <input type="hidden" name="imagen1_actual" value="<%= producto.image %>">
+            <% } else { %>
+              <i class="fas fa-cloud-upload-alt upload-icon"></i>
+              <div class="upload-hint">Clic para subir<br><span style="font-size:.7rem">JPG, PNG, WEBP · máx 5MB</span></div>
+              <img id="preview1" style="display:none;width:100%;height:100%;object-fit:cover">
+            <% } %>
+          </div>
+          <input type="file" id="imagen1" name="imagen1" accept="image/*" style="display:none" onchange="previewImg(this,'preview1','box-img1')">
+        </div>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label-dark">Imagen 2</label>
+            <div class="img-preview-box" id="box-img2" onclick="document.getElementById('imagen2').click()">
+              <% if (!esNuevo && producto.imagedos) { %>
+                <img src="<%= producto.imagedos %>" id="preview2">
+                <input type="hidden" name="imagen2_actual" value="<%= producto.imagedos %>">
+              <% } else { %>
+                <i class="fas fa-plus upload-icon" style="font-size:1rem"></i>
+                <div class="upload-hint" style="font-size:.7rem">Agregar</div>
+                <img id="preview2" style="display:none;width:100%;height:100%;object-fit:cover">
+              <% } %>
+            </div>
+            <input type="file" id="imagen2" name="imagen2" accept="image/*" style="display:none" onchange="previewImg(this,'preview2','box-img2')">
+          </div>
+          <div class="col-6">
+            <label class="form-label-dark">Imagen 3</label>
+            <div class="img-preview-box" id="box-img3" onclick="document.getElementById('imagen3').click()">
+              <% if (!esNuevo && producto.imagetres) { %>
+                <img src="<%= producto.imagetres %>" id="preview3">
+                <input type="hidden" name="imagen3_actual" value="<%= producto.imagetres %>">
+              <% } else { %>
+                <i class="fas fa-plus upload-icon" style="font-size:1rem"></i>
+                <div class="upload-hint" style="font-size:.7rem">Agregar</div>
+                <img id="preview3" style="display:none;width:100%;height:100%;object-fit:cover">
+              <% } %>
+            </div>
+            <input type="file" id="imagen3" name="imagen3" accept="image/*" style="display:none" onchange="previewImg(this,'preview3','box-img3')">
+          </div>
+        </div>
+      </div>
+
+      <div class="card-dark mt-3">
+        <div class="form-label-dark mb-3" style="font-size:.9rem;font-weight:700">Estado</div>
+        <div class="form-group">
+          <label class="form-label-dark">Visibilidad en la tienda</label>
+          <select name="status" class="form-select-dark">
+            <option value="false" <%= (!esNuevo && !producto.status) ? 'selected' : '' %>>Visible (publicado)</option>
+            <option value="true"  <%= (!esNuevo &&  producto.status) ? 'selected' : '' %>>Oculto (borrador)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label-dark">Tipo</label>
+          <select name="tipo" class="form-select-dark">
+            <option value="normal"    <%= (!esNuevo && producto.tipo === 'normal')    ? 'selected' : '' %>>Normal</option>
+            <option value="destacado" <%= (!esNuevo && producto.tipo === 'destacado') ? 'selected' : '' %>>Destacado (home)</option>
+            <option value="oferta"    <%= (!esNuevo && producto.tipo === 'oferta')    ? 'selected' : '' %>>Oferta (home)</option>
+            <option value="novedad"   <%= (!esNuevo && producto.tipo === 'novedad')   ? 'selected' : '' %>>Novedad</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COL DERECHA: datos ── -->
+    <div class="col-lg-8">
+      <div class="card-dark">
+        <div class="form-label-dark mb-3" style="font-size:.9rem;font-weight:700">Información del producto</div>
+
+        <div class="form-group">
+          <label class="form-label-dark">Nombre del producto <span style="color:#ff6b7a">*</span></label>
+          <input type="text" name="title" class="form-control-dark" required
+            value="<%= esNuevo ? '' : producto.title %>"
+            placeholder="Ej: Remera oversize negra">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-dark">Descripción</label>
+          <textarea name="description" class="form-control-dark" placeholder="Material, fit, características especiales..."><%= esNuevo ? '' : producto.description %></textarea>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label class="form-label-dark">Precio de venta <span style="color:#ff6b7a">*</span></label>
+              <input type="number" name="price" class="form-control-dark" required min="0" step="0.01"
+                value="<%= esNuevo ? '' : producto.price %>" placeholder="3500">
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label class="form-label-dark">Precio tachado <span style="color:var(--muted)">(opcional)</span></label>
+              <input type="number" name="oldprice" class="form-control-dark" min="0" step="0.01"
+                value="<%= esNuevo ? '' : producto.oldprice %>" placeholder="5000">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-dark">Categoría <span style="color:#ff6b7a">*</span></label>
+          <div class="row g-2">
+            <div class="col-sm-7">
+              <select name="categoria" class="form-select-dark" id="selectCategoria" onchange="manejarCategoria()">
+                <option value="">— Seleccionar categoría —</option>
+                <% categorias.forEach(cat => { %>
+                  <option value="<%= cat %>" <%= (!esNuevo && producto.categoria === cat) ? 'selected' : '' %>><%= cat %></option>
+                <% }) %>
+                <option value="__nueva__">+ Crear nueva categoría</option>
+              </select>
+            </div>
+            <div class="col-sm-5" id="nuevaCatBox" style="display:none">
+              <input type="text" name="categoria_nueva" id="inputNuevaCat"
+                class="form-control-dark" placeholder="Nueva categoría...">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-dark">Género</label>
+          <div class="d-flex gap-2 flex-wrap">
+            <% ['', 'mujer', 'hombre', 'unisex'].forEach(g => { %>
+              <label style="cursor:pointer">
+                <input type="radio" name="genero" value="<%= g %>"
+                  <%= (!esNuevo && producto.genero === g) || (esNuevo && g === '') ? 'checked' : '' %>
+                  style="display:none" class="genero-radio">
+                <span class="genero-label" style="
+                  padding:6px 14px;border-radius:20px;font-size:.82rem;
+                  border:1px solid var(--border);cursor:pointer;
+                  background:<%= (!esNuevo && producto.genero === g) ? 'var(--accent)' : 'transparent' %>;
+                  color:<%= (!esNuevo && producto.genero === g) ? '#000' : 'var(--muted)' %>
+                ">
+                  <%= g === '' ? 'Sin especificar' : g.charAt(0).toUpperCase() + g.slice(1) %>
+                </span>
+              </label>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-dark">Talles disponibles</label>
+          <div class="d-flex gap-2 flex-wrap mb-2">
+            <% const tallesBase = ['XS','S','M','L','XL','XXL','Único']; %>
+            <% const tallesProd = esNuevo ? [] : (producto.talles || []); %>
+            <% tallesBase.forEach(t => { %>
+              <label class="talle-chip" style="cursor:pointer">
+                <input type="checkbox" name="talles" value="<%= t %>"
+                  <%= tallesProd.includes(t) ? 'checked' : '' %>
+                  style="display:none" class="talle-check">
+                <span class="chip-label" style="
+                  padding:5px 12px;border-radius:4px;font-size:.8rem;
+                  border:1px solid <%= tallesProd.includes(t) ? 'var(--accent)' : 'var(--border)' %>;
+                  background:<%= tallesProd.includes(t) ? 'rgba(232,255,71,.12)' : 'transparent' %>;
+                  color:<%= tallesProd.includes(t) ? 'var(--accent)' : 'var(--muted)' %>
+                "><%= t %></span>
+              </label>
+            <% }) %>
+          </div>
+          <input type="text" name="talles" id="tallesExtra" class="form-control-dark"
+            placeholder="Otros talles separados por coma (ej: 38,40,42)"
+            value="<%= esNuevo ? '' : (producto.talles || []).filter(t => !tallesBase.includes(t)).join(', ') %>">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-dark">Colores disponibles</label>
+          <div class="d-flex gap-2 flex-wrap align-items-center mb-2" id="coloresContainer">
+            <% (esNuevo ? [] : (producto.colores || [])).forEach((c, i) => { %>
+              <div class="color-item" style="position:relative" data-color="<%= c %>">
+                <div style="width:32px;height:32px;border-radius:50%;background:<%= c %>;border:2px solid var(--border);cursor:pointer" title="<%= c %>"></div>
+                <button type="button" onclick="eliminarColor(this)"
+                  style="position:absolute;top:-4px;right:-4px;background:#ff6b7a;border:none;border-radius:50%;width:16px;height:16px;font-size:8px;color:#fff;cursor:pointer;padding:0;line-height:1">✕</button>
+                <input type="hidden" name="colores" value="<%= c %>">
+              </div>
+            <% }) %>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="color" id="colorPicker" value="#000000"
+                style="width:32px;height:32px;border:none;border-radius:50%;cursor:pointer;background:none;padding:0">
+              <button type="button" onclick="agregarColor()" class="btn-ghost" style="font-size:.78rem;padding:5px 10px">
+                + Agregar color
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <div class="form-group">
+              <label class="form-label-dark">Stock (unidades)</label>
+              <input type="number" name="stock" class="form-control-dark" min="0"
+                value="<%= esNuevo ? '0' : producto.stock %>" placeholder="0">
+            </div>
+          </div>
+          <div class="col-sm-8">
+            <div class="form-group">
+              <label class="form-label-dark">Texto de stock</label>
+              <input type="text" name="enstock" class="form-control-dark"
+                value="<%= esNuevo ? 'En stock' : producto.enstock %>"
+                placeholder="En stock · Últimas unidades · etc.">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-3 mt-3 justify-content-end">
+        <a href="/gestion-privada/productos" class="btn-ghost" style="text-decoration:none">Cancelar</a>
+        <button type="submit" class="btn-accent" id="btnGuardar">
+          <i class="fas fa-save me-1"></i> <%= esNuevo ? 'Crear producto' : 'Guardar cambios' %>
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+function previewImg(input, previewId, boxId) {
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = document.getElementById(previewId);
+    const box = document.getElementById(boxId);
+    img.src = e.target.result;
+    img.style.display = 'block';
+    box.querySelectorAll('.upload-icon, .upload-hint').forEach(el => el.style.display = 'none');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function manejarCategoria() {
+  const sel = document.getElementById('selectCategoria');
+  const box = document.getElementById('nuevaCatBox');
+  const inp = document.getElementById('inputNuevaCat');
+  if (sel.value === '__nueva__') {
+    box.style.display = 'block';
+    inp.required = true;
+    sel.value = '';
+  } else {
+    box.style.display = 'none';
+    inp.required = false;
+  }
+}
+
+document.querySelectorAll('.talle-chip').forEach(label => {
+  label.addEventListener('click', function() {
+    const cb   = this.querySelector('.talle-check');
+    const span = this.querySelector('.chip-label');
+    setTimeout(() => {
+      if (cb.checked) {
+        span.style.border     = '1px solid var(--accent)';
+        span.style.background = 'rgba(232,255,71,.12)';
+        span.style.color      = 'var(--accent)';
+      } else {
+        span.style.border     = '1px solid var(--border)';
+        span.style.background = 'transparent';
+        span.style.color      = 'var(--muted)';
+      }
+    }, 0);
+  });
+});
+
+document.querySelectorAll('.genero-radio').forEach(radio => {
+  radio.addEventListener('change', function() {
+    document.querySelectorAll('.genero-label').forEach(s => {
+      s.style.background = 'transparent';
+      s.style.color      = 'var(--muted)';
+      s.style.border     = '1px solid var(--border)';
+    });
+    const span = this.nextElementSibling;
+    span.style.background = 'var(--accent)';
+    span.style.color      = '#000';
+    span.style.border     = '1px solid var(--accent)';
+  });
+});
+
+function agregarColor() {
+  const picker = document.getElementById('colorPicker');
+  const hex    = picker.value;
+  const cont   = document.getElementById('coloresContainer');
+  const picker_wrapper = cont.querySelector('div:last-child');
+  const div = document.createElement('div');
+  div.className = 'color-item';
+  div.style.cssText = 'position:relative';
+  div.dataset.color = hex;
+  div.innerHTML = `
+    <div style="width:32px;height:32px;border-radius:50%;background:${hex};border:2px solid var(--border)" title="${hex}"></div>
+    <button type="button" onclick="eliminarColor(this)"
+      style="position:absolute;top:-4px;right:-4px;background:#ff6b7a;border:none;border-radius:50%;width:16px;height:16px;font-size:8px;color:#fff;cursor:pointer;padding:0;line-height:1">✕</button>
+    <input type="hidden" name="colores" value="${hex}">
+  `;
+  cont.insertBefore(div, picker_wrapper);
+}
+
+function eliminarColor(btn) {
+  btn.closest('.color-item').remove();
+}
+
+document.getElementById('productoForm').addEventListener('submit', function() {
+  const btn = document.getElementById('btnGuardar');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Guardando...';
+});
+</script>

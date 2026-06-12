@@ -1,0 +1,94 @@
+<%- include('../partials/_header') %>
+
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+
+    <!-- Ícono de éxito -->
+    <div class="text-center mb-4">
+      <div style="
+        width:72px;height:72px;border-radius:50%;
+        background:#d1fae5;display:inline-flex;
+        align-items:center;justify-content:center;
+        margin-bottom:16px">
+        <i class="fas fa-check" style="font-size:1.8rem;color:#059669"></i>
+      </div>
+      <h3 class="fw-bold mb-1">¡Pedido confirmado!</h3>
+      <p class="text-muted">Te vamos a contactar pronto para coordinar el envío y el pago.</p>
+    </div>
+
+    <!-- Detalle de la orden -->
+    <div class="card border-0 shadow-sm rounded-3 mb-3">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between mb-3">
+          <h6 class="fw-bold mb-0">Pedido</h6>
+          <span class="text-muted small font-monospace">
+            #<%= orden._id.toString().slice(-8).toUpperCase() %>
+          </span>
+        </div>
+
+        <!-- Items -->
+        <% const items = orden.cart && orden.cart.items ? Object.values(orden.cart.items) : [] %>
+        <% items.forEach(p => { %>
+          <div class="d-flex gap-3 align-items-center mb-3">
+            <img src="<%= p.item.image || 'https://via.placeholder.com/52x52' %>"
+              style="width:52px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0">
+            <div class="flex-grow-1">
+              <div class="fw-semibold small"><%= p.item.title %></div>
+              <% if (p.item.talle) { %><div class="text-muted" style="font-size:.75rem">Talle: <%= p.item.talle %></div><% } %>
+              <div class="text-muted small">x<%= p.qty %></div>
+            </div>
+            <div class="fw-bold small">$<%= p.price.toLocaleString('es-AR') %></div>
+          </div>
+        <% }) %>
+
+        <hr>
+        <div class="d-flex justify-content-between fw-bold">
+          <span>Total</span>
+          <span>$<%= orden.totalcart.toLocaleString('es-AR') %></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Datos del comprador -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Datos del pedido</h6>
+        <div class="row g-2" style="font-size:.88rem">
+          <div class="col-5 text-muted">Nombre</div>
+          <div class="col-7 fw-semibold"><%= orden.name %> <%= orden.surname %></div>
+
+          <div class="col-5 text-muted">Email</div>
+          <div class="col-7"><%= orden.email %></div>
+
+          <% if (orden.address) { %>
+          <div class="col-5 text-muted">Dirección</div>
+          <div class="col-7"><%= orden.address %><%= orden.number ? ', ' + orden.number : '' %> · <%= orden.localidad %></div>
+          <% } %>
+
+          <% if (orden.medioPago) { %>
+          <div class="col-5 text-muted">Medio de pago</div>
+          <div class="col-7 text-capitalize"><%= orden.medioPago %></div>
+          <% } %>
+
+          <% if (orden.nota) { %>
+          <div class="col-5 text-muted">Nota</div>
+          <div class="col-7"><%= orden.nota %></div>
+          <% } %>
+
+          <div class="col-5 text-muted">Estado</div>
+          <div class="col-7">
+            <span class="badge bg-warning text-dark"><%= orden.estado %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a href="/" class="btn btn-dark flex-grow-1">Seguir comprando</a>
+      <a href="/mis-ordenes" class="btn btn-outline-dark flex-grow-1">Mis pedidos</a>
+    </div>
+
+  </div>
+</div>
+
+<%- include('../partials/_footer') %>

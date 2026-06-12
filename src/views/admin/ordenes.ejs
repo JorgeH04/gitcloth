@@ -1,0 +1,134 @@
+<% layout('admin/_layout') %>
+<% locals.page = 'ordenes' %>
+
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+  <div>
+    <h1>Órdenes</h1>
+    <p><%= total %> órdenes en total</p>
+  </div>
+</div>
+
+<!-- Filtro por estado -->
+<div class="card-dark mb-4" style="padding:14px 20px">
+  <div class="d-flex gap-2 flex-wrap">
+    <% ['', 'pendiente', 'pagado', 'enviado', 'entregado', 'cancelado'].forEach(e => { %>
+      <a href="/gestion-privada/ordenes<%= e ? '?estado=' + e : '' %>"
+        style="
+          padding:5px 14px;border-radius:20px;text-decoration:none;font-size:.8rem;font-weight:600;
+          background:<%= estadoFiltro === e ? 'var(--accent)' : 'var(--surface)' %>;
+          color:<%= estadoFiltro === e ? '#000' : 'var(--muted)' %>;
+          border:1px solid <%= estadoFiltro === e ? 'var(--accent)' : 'var(--border)' %>
+        ">
+        <%= e === '' ? 'Todas' : e.charAt(0).toUpperCase() + e.slice(1) %>
+      </a>
+    <% }) %>
+  </div>
+</div>
+
+<div class="card-dark" style="padding:0;overflow:hidden">
+  <% if (ordenes.length > 0) { %>
+  <table class="table-dark-custom">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Cliente</th>
+        <th>Productos</th>
+        <th>Total</th>
+        <th>Pago</th>
+        <th>Estado</th>
+        <th>Fecha</th>
+        <th style="width:50px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% ordenes.forEach(o => { %>
+      <tr>
+        <td style="font-size:.75rem;color:var(--muted);font-family:monospace">
+          #<%= o._id.toString().slice(-8).toUpperCase() %>
+        </td>
+        <td>
+          <div style="font-weight:600;font-size:.85rem"><%= o.name %> <%= o.surname %></div>
+          <div style="font-size:.75rem;color:var(--muted)"><%= o.email %></div>
+          <% if (o.address) { %>
+            <div style="font-size:.72rem;color:var(--muted)"><%= o.address %>, <%= o.localidad %></div>
+          <% } %>
+        </td>
+        <td style="font-size:.8rem;color:var(--muted)">
+          <%
+            const items = o.cart && o.cart.items ? Object.values(o.cart.items) : [];
+            const totalItems = items.reduce((acc, i) => acc + i.qty, 0);
+          %>
+          <%= totalItems %> artículo<%= totalItems !== 1 ? 's' : '' %>
+          <% if (items.length > 0) { %>
+            <div style="font-size:.72rem">
+              <%= items.slice(0,2).map(i => i.item?.title || '?').join(', ') %>
+              <%= items.length > 2 ? `+${items.length - 2} más` : '' %>
+            </div>
+          <% } %>
+        </td>
+        <td style="font-weight:700">$<%= o.totalcart.toLocaleString('es-AR') %></td>
+        <td style="font-size:.78rem;color:var(--muted)"><%= o.medioPago || '—' %></td>
+        <td>
+          <select class="form-select-dark estado-select" data-id="<%= o._id %>"
+            style="font-size:.78rem;padding:4px 8px;width:auto;min-width:110px"
+            onchange="cambiarEstado('<%= o._id %>', this)">
+            <% ['pendiente','pagado','enviado','entregado','cancelado'].forEach(e => { %>
+              <option value="<%= e %>" <%= o.estado === e ? 'selected' : '' %>><%= e %></option>
+            <% }) %>
+          </select>
+        </td>
+        <td style="font-size:.78rem;color:var(--muted)">
+          <%= new Date(o.createdAt).toLocaleDateString('es-AR') %><br>
+          <span style="font-size:.7rem"><%= new Date(o.createdAt).toLocaleTimeString('es-AR', {hour:'2-digit',minute:'2-digit'}) %></span>
+        </td>
+        <td>
+          <% if (o.nota) { %>
+            <button class="btn-ghost" style="font-size:.75rem;padding:4px 8px"
+              onclick="alert('Nota: <%= o.nota.replace(/'/g, \"\\'\") %>')" title="Ver nota">
+              <i class="fas fa-sticky-note"></i>
+            </button>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } else { %>
+    <div style="text-align:center;padding:48px;color:var(--muted)">
+      <i class="fas fa-receipt" style="font-size:2rem;margin-bottom:12px;display:block"></i>
+      No hay órdenes con ese estado.
+    </div>
+  <% } %>
+</div>
+
+<% if (pages > 1) { %>
+<nav class="d-flex justify-content-center mt-4 gap-2">
+  <% for (let i = 1; i <= pages; i++) { %>
+    <a href="?page=<%= i %><%= estadoFiltro ? '&estado=' + estadoFiltro : '' %>"
+      style="
+        padding:6px 14px;border-radius:6px;text-decoration:none;font-size:.85rem;
+        background:<%= i === current ? 'var(--accent)' : 'var(--surface)' %>;
+        color:<%= i === current ? '#000' : 'var(--text)' %>;
+        border:1px solid <%= i === current ? 'var(--accent)' : 'var(--border)' %>;
+        font-weight:<%= i === current ? '700' : '400' %>
+      ">
+      <%= i %>
+    </a>
+  <% } %>
+</nav>
+<% } %>
+
+<script>
+async function cambiarEstado(id, select) {
+  const estado = select.value;
+  try {
+    const res  = await fetch(`/gestion-privada/ordenes/${id}/estado`, {
+      method:  'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ estado }),
+    });
+    const data = await res.json();
+    if (!data.ok) { alert('Error al cambiar el estado'); location.reload(); }
+  } catch { alert('Error de red'); }
+}
+</script>

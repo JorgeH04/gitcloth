@@ -1,0 +1,78 @@
+<%- include('../partials/_header') %>
+
+<h4 class="fw-bold mb-4">Mis pedidos</h4>
+
+<% if (ordenes && ordenes.length > 0) { %>
+
+  <% ordenes.forEach(o => { %>
+    <div class="card border-0 shadow-sm rounded-3 mb-3">
+      <div class="card-body p-4">
+
+        <!-- Header de la orden -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div>
+            <span class="text-muted small font-monospace">
+              #<%= o._id.toString().slice(-8).toUpperCase() %>
+            </span>
+            <span class="text-muted small ms-2">
+              · <%= new Date(o.createdAt).toLocaleDateString('es-AR', { day:'2-digit', month:'long', year:'numeric' }) %>
+            </span>
+          </div>
+          <%
+            const colores = {
+              pendiente:  'warning',
+              pagado:     'success',
+              enviado:    'primary',
+              entregado:  'success',
+              cancelado:  'danger',
+            };
+          %>
+          <span class="badge bg-<%= colores[o.estado] || 'secondary' %> text-capitalize">
+            <%= o.estado %>
+          </span>
+        </div>
+
+        <!-- Items resumidos -->
+        <%
+          const items = o.cart && o.cart.items ? Object.values(o.cart.items) : [];
+        %>
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+          <% items.forEach(p => { %>
+            <div class="d-flex align-items-center gap-2" style="font-size:.85rem">
+              <img src="<%= p.item.image || 'https://via.placeholder.com/40x40' %>"
+                style="width:40px;height:40px;object-fit:cover;border-radius:6px">
+              <div>
+                <div class="fw-semibold"><%= p.item.title %></div>
+                <div class="text-muted">x<%= p.qty %> · $<%= p.price.toLocaleString('es-AR') %></div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+
+        <!-- Footer -->
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top flex-wrap gap-2">
+          <div>
+            <% if (o.medioPago) { %>
+              <span class="text-muted small text-capitalize">
+                <i class="fas fa-credit-card me-1"></i><%= o.medioPago %>
+              </span>
+            <% } %>
+          </div>
+          <div class="fw-bold">
+            Total: $<%= o.totalcart.toLocaleString('es-AR') %>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  <% }) %>
+
+<% } else { %>
+  <div class="text-center py-5 text-muted">
+    <i class="fas fa-receipt fa-3x mb-3 d-block"></i>
+    <h5>Todavía no hiciste ningún pedido</h5>
+    <a href="/" class="btn btn-dark mt-3">Ver productos</a>
+  </div>
+<% } %>
+
+<%- include('../partials/_footer') %>

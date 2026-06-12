@@ -1,0 +1,75 @@
+<%- include('../partials/_header') %>
+
+<h4 class="fw-bold mb-4">Tu carrito</h4>
+
+<% if (products && products.length > 0) { %>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <% products.forEach(p => { %>
+        <div class="card mb-3 border-0 shadow-sm" id="item-<%= p.id %>">
+          <div class="card-body d-flex gap-3 align-items-center">
+            <img src="<%= p.item.image || 'https://via.placeholder.com/80x80' %>"
+              style="width:80px;height:80px;object-fit:cover;border-radius:8px" alt="">
+            <div class="flex-grow-1">
+              <h6 class="mb-1 fw-semibold"><%= p.item.title %></h6>
+              <span class="text-muted small">$<%= p.item.price.toLocaleString('es-AR') %> c/u</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <a href="/carrito/restar/<%= p.id %>" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-minus"></i>
+              </a>
+              <span class="fw-bold px-2"><%= p.qty %></span>
+              <a href="/carrito/sumar/<%= p.id %>" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-plus"></i>
+              </a>
+            </div>
+            <div class="text-end" style="min-width:90px">
+              <span class="fw-bold">$<%= p.price.toLocaleString('es-AR') %></span>
+            </div>
+            <button class="btn btn-sm btn-outline-danger" data-remove-from-cart="<%= p.id %>">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3">Resumen</h5>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Subtotal</span>
+            <span class="fw-semibold">$<%= totalPrice.toLocaleString('es-AR') %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-3">
+            <span class="text-muted">Envío</span>
+            <span class="text-success small">Se calcula al finalizar</span>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between mb-4">
+            <span class="fw-bold">Total</span>
+            <span class="fw-bold fs-5">$<%= totalPrice.toLocaleString('es-AR') %></span>
+          </div>
+          <% if (user) { %>
+            <a href="/checkout" class="btn btn-dark w-100 mb-2">
+              <i class="fas fa-lock me-1"></i>Finalizar compra
+            </a>
+          <% } else { %>
+            <a href="/users/signin" class="btn btn-dark w-100 mb-2">Iniciar sesión para comprar</a>
+          <% } %>
+          <a href="/" class="btn btn-outline-dark w-100">Seguir comprando</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<% } else { %>
+  <div class="text-center py-5 text-muted">
+    <i class="fas fa-shopping-bag fa-3x mb-3"></i>
+    <h5>Tu carrito está vacío</h5>
+    <a href="/" class="btn btn-dark mt-3">Ver productos</a>
+  </div>
+<% } %>
+
+<%- include('../partials/_footer') %>

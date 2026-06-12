@@ -1,0 +1,113 @@
+<%- include('../partials/_header') %>
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+    <li class="breadcrumb-item">
+      <a href="/categoria/<%= producto.categoria %>/1"><%= producto.categoria.replace(/-/g, ' ') %></a>
+    </li>
+    <li class="breadcrumb-item active"><%= producto.title %></li>
+  </ol>
+</nav>
+
+<div class="row g-5">
+  <div class="col-md-6">
+    <img id="img-principal"
+      src="<%= producto.image || 'https://via.placeholder.com/600x600?text=Sin+imagen' %>"
+      class="img-fluid rounded-3 mb-3 w-100"
+      style="object-fit:cover; max-height:500px"
+      alt="<%= producto.title %>">
+    <% const imgs = [producto.image, producto.imagedos, producto.imagetres].filter(Boolean) %>
+    <% if (imgs.length > 1) { %>
+      <div class="d-flex gap-2">
+        <% imgs.forEach((img, i) => { %>
+          <img src="<%= img %>"
+            class="rounded border thumbnail-img <%= i === 0 ? 'border-dark' : '' %>"
+            style="width:70px;height:70px;object-fit:cover;cursor:pointer"
+            onclick="cambiarImg(this,'<%= img %>')" alt="">
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="col-md-6">
+    <h2 class="fw-bold mb-2"><%= producto.title %></h2>
+
+    <div class="mb-3 d-flex align-items-center gap-3">
+      <span class="fs-3 fw-bold">$<%= producto.price.toLocaleString('es-AR') %></span>
+      <% if (producto.oldprice > 0) { %>
+        <span class="price-old fs-5">$<%= producto.oldprice.toLocaleString('es-AR') %></span>
+        <span class="badge bg-danger">
+          -<%= Math.round((1 - producto.price/producto.oldprice)*100) %>%
+        </span>
+      <% } %>
+    </div>
+
+    <% if (producto.description) { %>
+      <p class="text-muted mb-4" style="white-space:pre-wrap"><%= producto.description %></p>
+    <% } %>
+
+    <% if (producto.talles && producto.talles.length > 0) { %>
+      <div class="mb-3">
+        <label class="fw-semibold d-block mb-2">Talle:</label>
+        <div class="d-flex gap-2 flex-wrap">
+          <% producto.talles.forEach(t => { %>
+            <button type="button" class="btn btn-outline-dark btn-sm talle-btn"
+              onclick="seleccionarTalle(this)"><%= t %></button>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (producto.colores && producto.colores.length > 0) { %>
+      <div class="mb-3">
+        <label class="fw-semibold d-block mb-2">Color:</label>
+        <div class="d-flex gap-2 flex-wrap">
+          <% producto.colores.forEach(c => { %>
+            <span class="rounded-circle border"
+              style="background:<%= c %>;width:28px;height:28px;display:inline-block;cursor:pointer"
+              title="<%= c %>"></span>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+
+    <p class="mb-3">
+      <% if (producto.stock > 0) { %>
+        <span class="text-success"><i class="fas fa-check-circle me-1"></i><%= producto.enstock %></span>
+      <% } else { %>
+        <span class="text-danger"><i class="fas fa-times-circle me-1"></i>Sin stock</span>
+      <% } %>
+    </p>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-dark btn-lg flex-grow-1" data-add-to-cart="<%= producto._id %>">
+        <i class="fas fa-bag-shopping me-2"></i>Agregar al carro
+      </button>
+      <button class="like-btn btn btn-outline-secondary btn-lg" data-like="<%= producto._id %>">
+        <i class="<%= producto.like ? 'fas' : 'far' %> fa-heart"></i>
+      </button>
+    </div>
+
+    <div class="mt-4 p-3 bg-light rounded-3">
+      <p class="small text-muted mb-1"><i class="fas fa-shield-alt me-1"></i>Pago seguro</p>
+      <p class="small text-muted mb-0"><i class="fas fa-truck me-1"></i>Envíos a todo el país</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function cambiarImg(el, src) {
+    document.getElementById('img-principal').src = src;
+    document.querySelectorAll('.thumbnail-img').forEach(t => t.classList.remove('border-dark'));
+    el.classList.add('border-dark');
+  }
+  function seleccionarTalle(btn) {
+    document.querySelectorAll('.talle-btn').forEach(b => {
+      b.classList.remove('btn-dark'); b.classList.add('btn-outline-dark');
+    });
+    btn.classList.remove('btn-outline-dark'); btn.classList.add('btn-dark');
+  }
+</script>
+
+<%- include('../partials/_footer') %>

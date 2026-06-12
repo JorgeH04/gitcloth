@@ -1,0 +1,81 @@
+<%- include('partials/_header') %>
+
+<div class="p-5 mb-4 bg-dark text-white rounded-3 text-center">
+  <h1 class="display-5 fw-bold">Nueva colección</h1>
+  <p class="lead">Descubrí las últimas tendencias en moda</p>
+  <a href="/categoria/novedades/1" class="btn btn-light btn-lg">Ver novedades</a>
+</div>
+
+<% if (destacados && destacados.length > 0) { %>
+  <h4 class="mb-3 fw-bold">Destacados</h4>
+  <div class="row g-4 mb-5">
+    <% destacados.forEach(p => { %>
+      <div class="col-6 col-md-3">
+        <div class="card product-card h-100">
+          <a href="/producto/<%= p._id %>">
+            <img src="<%= p.image || 'https://via.placeholder.com/400x400?text=Sin+imagen' %>" class="card-img-top" alt="<%= p.title %>">
+          </a>
+          <div class="card-body pb-0">
+            <a href="/producto/<%= p._id %>" class="text-decoration-none text-dark">
+              <h6 class="card-title mb-1"><%= p.title %></h6>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold">$<%= p.price.toLocaleString('es-AR') %></span>
+              <% if (p.oldprice > 0) { %><span class="price-old">$<%= p.oldprice.toLocaleString('es-AR') %></span><% } %>
+            </div>
+          </div>
+          <div class="card-footer p-0 border-0 d-flex">
+            <button class="btn btn-dark btn-add-cart flex-grow-1" data-add-to-cart="<%= p._id %>">
+              <i class="fas fa-bag-shopping me-1"></i> Agregar
+            </button>
+            <button class="like-btn px-3" data-like="<%= p._id %>">
+              <i class="<%= p.like ? 'fas' : 'far' %> fa-heart"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<% if (ofertas && ofertas.length > 0) { %>
+  <h4 class="mb-3 fw-bold">Ofertas</h4>
+  <div class="row g-4">
+    <% ofertas.forEach(p => { %>
+      <div class="col-6 col-md-3">
+        <div class="card product-card h-100">
+          <a href="/producto/<%= p._id %>">
+            <img src="<%= p.image || 'https://via.placeholder.com/400x400?text=Sin+imagen' %>" class="card-img-top" alt="<%= p.title %>">
+          </a>
+          <span class="badge bg-danger position-absolute top-0 start-0 m-2">OFERTA</span>
+          <div class="card-body pb-0">
+            <a href="/producto/<%= p._id %>" class="text-decoration-none text-dark">
+              <h6 class="card-title mb-1"><%= p.title %></h6>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold text-danger">$<%= p.price.toLocaleString('es-AR') %></span>
+              <% if (p.oldprice > 0) { %><span class="price-old">$<%= p.oldprice.toLocaleString('es-AR') %></span><% } %>
+            </div>
+          </div>
+          <div class="card-footer p-0 border-0 d-flex">
+            <button class="btn btn-dark btn-add-cart flex-grow-1" data-add-to-cart="<%= p._id %>">
+              <i class="fas fa-bag-shopping me-1"></i> Agregar
+            </button>
+            <button class="like-btn px-3" data-like="<%= p._id %>">
+              <i class="<%= p.like ? 'fas' : 'far' %> fa-heart"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<% if ((!destacados || destacados.length === 0) && (!ofertas || ofertas.length === 0)) { %>
+  <div class="text-center py-5 text-muted">
+    <i class="fas fa-box-open fa-3x mb-3"></i>
+    <p>Todavía no hay productos cargados.</p>
+  </div>
+<% } %>
+
+<%- include('partials/_footer') %>

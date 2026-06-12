@@ -1,0 +1,50 @@
+<%- include('../partials/_header') %>
+
+<div class="row justify-content-center">
+  <div class="col-md-5 col-lg-4">
+    <div class="card shadow-sm border-0 rounded-3">
+      <div class="card-body p-4">
+        <h4 class="fw-bold mb-4 text-center">Crear cuenta</h4>
+        <form action="/users/signup" method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nombre completo</label>
+            <input type="text" name="name" class="form-control" placeholder="Tu nombre" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control" placeholder="tu@email.com" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Contraseña</label>
+            <input type="password" name="password" id="password" class="form-control" placeholder="Mínimo 6 caracteres" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Confirmar contraseña</label>
+            <input type="password" name="confirm_password" id="confirm_password" class="form-control" placeholder="Repetí la contraseña" required>
+            <div id="pass-error" class="text-danger small mt-1" style="display:none">Las contraseñas no coinciden</div>
+          </div>
+          <button type="submit" class="btn btn-dark w-100 mb-3" id="btn-submit">Registrarse</button>
+        </form>
+        <hr>
+        <p class="text-center small text-muted mb-0">
+          ¿Ya tenés cuenta? <a href="/users/signin" class="fw-semibold text-dark">Iniciá sesión</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('confirm_password').addEventListener('input', function() {
+    const pass = document.getElementById('password').value;
+    const error = document.getElementById('pass-error');
+    const btn = document.getElementById('btn-submit');
+    if (this.value && pass !== this.value) {
+      error.style.display = 'block'; btn.disabled = true;
+    } else {
+      error.style.display = 'none'; btn.disabled = false;
+    }
+  });
+</script>
+
+<%- include('../partials/_footer') %>

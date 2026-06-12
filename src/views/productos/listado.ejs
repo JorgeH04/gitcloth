@@ -1,0 +1,84 @@
+<%- include('../partials/_header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold text-capitalize mb-0"><%= categoria.replace(/-/g, ' ') %></h4>
+  <span class="text-muted small"><%= productos.length %> productos</span>
+</div>
+
+<% if (productos && productos.length > 0) { %>
+  <div class="row g-4">
+    <% productos.forEach(p => { %>
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="card product-card h-100">
+          <a href="/producto/<%= p._id %>">
+            <img src="<%= p.image || 'https://via.placeholder.com/400x400?text=Sin+imagen' %>"
+                 class="card-img-top" alt="<%= p.title %>">
+          </a>
+          <% if (p.tipo === 'oferta') { %>
+            <span class="badge bg-danger position-absolute top-0 start-0 m-2">OFERTA</span>
+          <% } %>
+          <% if (p.tipo === 'novedad') { %>
+            <span class="badge bg-success position-absolute top-0 start-0 m-2">NUEVO</span>
+          <% } %>
+          <div class="card-body pb-0">
+            <a href="/producto/<%= p._id %>" class="text-decoration-none text-dark">
+              <h6 class="card-title mb-1"><%= p.title %></h6>
+            </a>
+            <% if (p.talles && p.talles.length > 0) { %>
+              <div class="mb-1">
+                <% p.talles.forEach(t => { %>
+                  <span class="badge bg-light text-dark border me-1" style="font-size:.7rem"><%= t %></span>
+                <% }) %>
+              </div>
+            <% } %>
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold">$<%= p.price.toLocaleString('es-AR') %></span>
+              <% if (p.oldprice > 0) { %>
+                <span class="price-old">$<%= p.oldprice.toLocaleString('es-AR') %></span>
+              <% } %>
+            </div>
+          </div>
+          <div class="card-footer p-0 border-0 d-flex">
+            <button class="btn btn-dark btn-add-cart flex-grow-1" data-add-to-cart="<%= p._id %>">
+              <i class="fas fa-bag-shopping me-1"></i> Agregar
+            </button>
+            <button class="like-btn px-3" data-like="<%= p._id %>">
+              <i class="<%= p.like ? 'fas' : 'far' %> fa-heart"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (pages > 1) { %>
+    <nav class="mt-5 d-flex justify-content-center">
+      <ul class="pagination">
+        <li class="page-item <%= current == 1 ? 'disabled' : '' %>">
+          <a class="page-link" href="/categoria/<%= slug %>/<%= current - 1 %>">
+            <i class="fas fa-chevron-left"></i>
+          </a>
+        </li>
+        <% for (let i = 1; i <= pages; i++) { %>
+          <li class="page-item <%= i == current ? 'active' : '' %>">
+            <a class="page-link" href="/categoria/<%= slug %>/<%= i %>"><%= i %></a>
+          </li>
+        <% } %>
+        <li class="page-item <%= current == pages ? 'disabled' : '' %>">
+          <a class="page-link" href="/categoria/<%= slug %>/<%= Number(current) + 1 %>">
+            <i class="fas fa-chevron-right"></i>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  <% } %>
+
+<% } else { %>
+  <div class="text-center py-5 text-muted">
+    <i class="fas fa-box-open fa-3x mb-3"></i>
+    <p>No hay productos en esta categoría todavía.</p>
+    <a href="/" class="btn btn-outline-dark">Volver al inicio</a>
+  </div>
+<% } %>
+
+<%- include('../partials/_footer') %>
